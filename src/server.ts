@@ -14,4 +14,11 @@ app.get('/', (c) => {
   return c.render('Todos/Index', { todos });
 });
 
+app.post('/todos', async (c) => {
+  const nextId = todos.reduce((maxId, todo) => Math.max(maxId, todo.id), 0) + 1;
+  const { title } = await c.req.json();
+  todos.push({ id: nextId, title, completed: false });
+  return c.redirect('/', 303);
+});
+
 export default app;
