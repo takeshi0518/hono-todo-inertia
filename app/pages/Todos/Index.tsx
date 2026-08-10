@@ -26,7 +26,24 @@ export default function Index({ todos }: { todos: Todo[] }) {
       </form>
       <ul>
         {todos.map((t) => (
-          <li key={t.id}>{t.title}</li>
+          <li key={t.id}>
+            <input
+              type="checkbox"
+              checked={t.completed}
+              onChange={() =>
+                router.put(`/todos/${t.id}`, {
+                  completed: !t.completed,
+                })
+              }
+            />
+            {t.title}
+            <button
+              type="button"
+              onClick={() => router.delete(`/todos/${t.id}`)}
+            >
+              削除
+            </button>
+          </li>
         ))}
       </ul>
     </>
