@@ -1,5 +1,6 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { inertiaPages } from '@hono/inertia/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import ssrPlugin from 'vite-ssr-components/plugin';
 
@@ -8,5 +9,6 @@ export default defineConfig({
     inertiaPages({ serverModule: '../src/server' }),
     cloudflare(),
     ssrPlugin(),
+    tailwindcss(),
   ],
 });

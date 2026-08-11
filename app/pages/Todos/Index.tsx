@@ -26,7 +26,7 @@ export default function Index({ todos }: { todos: Todo[] }) {
       </form>
       <ul>
         {todos.map((t) => (
-          <li key={t.id}>
+          <li key={t.id} className='text-amber-300'>
             <input
               type="checkbox"
               checked={t.completed}

@@ -11,9 +11,11 @@
   "dependencies": {
     "@hono/inertia": "^0.7.0",
     "@inertiajs/react": "^3.6.1",
+    "@tailwindcss/vite": "^4.3.3",
     "hono": "^4.13.1",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.44.0",
