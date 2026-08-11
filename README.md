@@ -52,4 +52,34 @@ Inertia 版はサーバーが HTML も API も返すため、オリジンが 1 �
 
 ### ページコンポーネントに`useState`も`fetch`も無い
 
+hono-todo では`todos`の状態をクライアントで持っていた。
+そのため作成・更新・削除のたびに、サーバーへのリクエストとは別に、
+手元の配列を最新の状態に直す作業が必要だった。
 
+```typescript
+const res = await fetch ('/todos', { method: 'POST', ... });
+const newTodo = await res.json();
+setTodos([...todos, newTodo]); //手元の配列を最新状態に更新
+```
+
+Inertia 版ではこの作業がありません。
+
+```tsx
+router.post('/todos', { title: todoContent });
+```
+
+これだけで一覧が更新されます。
+
+理由は最新状態がサーバーにしかないためです。
+更新系のリクエストはデータを返さず 303 リダイレクトを返し、
+Inertia がそれを追跡して`GET /`を投げ、サーバーが更新後の全件で`c.render`する。
+Network タブでは 1 回の操作につき「更新系リクエスト → `GET /`」の 2 本が飛びます。
+
+2 本目のレスポンスは HTML ではなく PageObject の JSON で、`props.todos`に更新後の全件が入っている。
+
+```json
+{ "component": "Todos/Index", "props": { "todos": [ ... ] }, "url": "/", "version": null }
+```
+
+クライアントは差分ではなくて完成品を受け取るため、
+既存の配列とどう混ぜるかを考える必要がない。
