@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 
-type Todo = { id: number; title: string; completed: boolean };
+export type Todo = { id: number; title: string; completed: boolean };
 
-export default function Index({ todos }: { todos: Todo[] }) {
+export default function Index({
+  todos,
+  values,
+  errors,
+}: {
+  todos: Todo[];
+  values?: { title: string };
+  errors?: Record<string, string>;
+}) {
   const [todoContent, setTodoContent] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -35,6 +43,9 @@ export default function Index({ todos }: { todos: Todo[] }) {
               送信
             </button>
           </div>
+          {errors?.title && (
+            <p className="mt-1 text-sm text-red-600">{errors.title}</p>
+          )}
         </form>
         <div className="mt-4">
           <ul className="flex flex-col gap-2">
