@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 
-type Todo = { id: number; title: string; completed: boolean };
+export type Todo = { id: number; title: string; completed: boolean };
 
-export default function Index({ todos }: { todos: Todo[] }) {
+export default function Index({
+  todos,
+  errors,
+  flash,
+}: {
+  todos: Todo[];
+  errors?: Record<string, string>;
+  flash?: string;
+}) {
   const [todoContent, setTodoContent] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -19,6 +27,11 @@ export default function Index({ todos }: { todos: Todo[] }) {
         </span>
       </header>
       <div className="mx-auto max-w-md px-4 py-8">
+        {flash && (
+          <div className="mb-4 rounded-md bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+            {flash}
+          </div>
+        )}
         <form onSubmit={handleSubmit}>
           <div className="flex gap-2">
             <input
@@ -35,6 +48,9 @@ export default function Index({ todos }: { todos: Todo[] }) {
               送信
             </button>
           </div>
+          {errors?.title && (
+            <p className="mt-1 text-sm text-red-600">{errors.title}</p>
+          )}
         </form>
         <div className="mt-4">
           <ul className="flex flex-col gap-2">
