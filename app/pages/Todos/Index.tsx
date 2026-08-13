@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import type { PageProps } from '../../pages.gen';
 
 export type Todo = { id: number; title: string; completed: boolean };
 
 export default function Index({
   todos,
   errors,
-  flash,
-}: {
-  todos: Todo[];
-  errors?: Record<string, string>;
-  flash?: string;
-}) {
+  flash
+}: PageProps<'Todos/Index'>) {
   const [todoContent, setTodoContent] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {

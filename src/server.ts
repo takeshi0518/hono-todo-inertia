@@ -38,91 +38,91 @@ const updateTodoSchema = z.object({
 const app = new Hono();
 app.use(inertia({ rootView }));
 
-app.get('/', (c) => {
-  return c.render('Todos/Index', { todos });
-});
+const routes = app
+  .get('/', (c) => {
+    return c.render('Todos/Index', {
+      todos,
+    });
+  })
+  .post(
+    '/todos',
+    zValidator('json', createTodoSchema, (result, c) => {
+      if (!result.success) {
+        return c.render('Todos/Index', {
+          todos,
+          errors: toFieldErrors(result.error),
+        });
+      }
+    }),
+    (c) => {
+      const nextId =
+        todos.reduce((maxId, todo) => Math.max(maxId, todo.id), 0) + 1;
+      const { title } = c.req.valid('json');
+      todos.push({ id: nextId, title, completed: false });
 
-app.post(
-  '/todos',
-  zValidator('json', createTodoSchema, (result, c) => {
-    if (!result.success) {
-      return c.render('Todos/Index', {
-        todos,
-        errors: toFieldErrors(result.error),
-      });
+      return c.redirect('/', 303);
     }
-  }),
-  (c) => {
-    const nextId =
-      todos.reduce((maxId, todo) => Math.max(maxId, todo.id), 0) + 1;
-    const { title } = c.req.valid('json');
-    todos.push({ id: nextId, title, completed: false });
+  )
+  .delete(
+    '/todos/:id',
+    zValidator('param', todoParamSchema, (result, c) => {
+      if (!result.success) {
+        console.warn('invalid id param', c.req.param('id'));
+        return c.render('Todos/Index', {
+          todos,
+        });
+      }
+    }),
+    (c) => {
+      const { id } = c.req.valid('param');
+      const index = todos.findIndex((t) => t.id === id);
 
-    return c.redirect('/', 303);
-  }
-);
+      if (index === -1) {
+        return c.render('Todos/Index', {
+          todos,
+          flash: '対象が見つかりません',
+        });
+      }
+      todos.splice(index, 1);
 
-app.delete(
-  '/todos/:id',
-  zValidator('param', todoParamSchema, (result, c) => {
-    if (!result.success) {
-      console.warn('invalid id param', c.req.param('id'));
-      return c.render('Todos/Index', {
-        todos,
-      });
+      return c.redirect('/', 303);
     }
-  }),
-  (c) => {
-    const { id } = c.req.valid('param');
-    const index = todos.findIndex((t) => t.id === id);
+  )
+  .put(
+    '/todos/:id',
+    zValidator('param', todoParamSchema, (result, c) => {
+      if (!result.success) {
+        console.warn('invalid id param', c.req.param('id'));
+        return c.render('Todos/Index', {
+          todos,
+        });
+      }
+    }),
+    zValidator('json', updateTodoSchema, (result, c) => {
+      if (!result.success) {
+        console.warn('The value of completed is invalid');
+        return c.render('Todos/Index', {
+          todos,
+        });
+      }
+    }),
+    (c) => {
+      const { id } = c.req.valid('param');
 
-    if (index === -1) {
-      return c.render('Todos/Index', {
-        todos,
-        flash: '対象が見つかりません',
-      });
+      const { completed } = c.req.valid('json');
+
+      const index = todos.findIndex((t) => t.id === id);
+      if (index === -1) {
+        return c.render('Todos/Index', {
+          todos,
+          flash: '対象が見つかりません',
+        });
+      }
+
+      todos[index].completed = completed;
+
+      return c.redirect('/', 303);
     }
-    todos.splice(index, 1);
+  );
 
-    return c.redirect('/', 303);
-  }
-);
-
-app.put(
-  '/todos/:id',
-  zValidator('param', todoParamSchema, (result, c) => {
-    if (!result.success) {
-      console.warn('invalid id param', c.req.param('id'));
-      return c.render('Todos/Index', {
-        todos,
-      });
-    }
-  }),
-  zValidator('json', updateTodoSchema, (result, c) => {
-    if (!result.success) {
-      console.warn('The value of completed is invalid');
-      return c.render('Todos/Index', {
-        todos,
-      });
-    }
-  }),
-  (c) => {
-    const { id } = c.req.valid('param');
-
-    const { completed } = c.req.valid('json');
-
-    const index = todos.findIndex((t) => t.id === id);
-    if (index === -1) {
-      return c.render('Todos/Index', {
-        todos,
-        flash: '対象が見つかりません',
-      });
-    }
-
-    todos[index].completed = completed;
-
-    return c.redirect('/', 303);
-  }
-);
-
-export default app;
+export default routes;
