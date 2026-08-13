@@ -3,8 +3,9 @@ import { inertia } from '@hono/inertia';
 import { rootView } from './root-view';
 import z from 'zod';
 import { zValidator } from '@hono/zod-validator';
+import type { Todo } from '../types/todo';
 
-let todos = [
+let todos: Todo[] = [
   { id: 1, title: 'todo1', completed: false },
   { id: 2, title: 'todo2', completed: false },
 ];
