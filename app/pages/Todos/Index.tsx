@@ -6,9 +6,11 @@ export type Todo = { id: number; title: string; completed: boolean };
 export default function Index({
   todos,
   errors,
+  flash,
 }: {
   todos: Todo[];
   errors?: Record<string, string>;
+  flash?: string;
 }) {
   const [todoContent, setTodoContent] = useState('');
 
@@ -25,6 +27,11 @@ export default function Index({
         </span>
       </header>
       <div className="mx-auto max-w-md px-4 py-8">
+        {flash && (
+          <div className="mb-4 rounded-md bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+            {flash}
+          </div>
+        )}
         <form onSubmit={handleSubmit}>
           <div className="flex gap-2">
             <input

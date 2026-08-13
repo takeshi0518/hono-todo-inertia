@@ -9,7 +9,7 @@ let todos = [
   { id: 2, title: 'todo2', completed: false },
 ];
 
-const toFieldErros = (
+const toFieldErrors = (
   error: z.core.$ZodError<unknown>
 ): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -48,11 +48,11 @@ app.post(
     if (!result.success) {
       return c.render('Todos/Index', {
         todos,
-        errors: toFieldErros(result.error),
+        errors: toFieldErrors(result.error),
       });
     }
   }),
-  async (c) => {
+  (c) => {
     const nextId =
       todos.reduce((maxId, todo) => Math.max(maxId, todo.id), 0) + 1;
     const { title } = c.req.valid('json');
@@ -62,29 +62,61 @@ app.post(
   }
 );
 
-app.delete('/todos/:id', zValidator('param', todoParamSchema), (c) => {
-  const { id } = c.req.valid('param');
-  const index = todos.findIndex((t) => t.id === id);
-  if (index === -1) {
-    return c.json({ error: 'not found' }, 404);
-  }
-  todos.splice(index, 1);
+app.delete(
+  '/todos/:id',
+  zValidator('param', todoParamSchema, (result, c) => {
+    if (!result.success) {
+      console.warn('invalid id param', c.req.param('id'));
+      return c.render('Todos/Index', {
+        todos,
+      });
+    }
+  }),
+  (c) => {
+    const { id } = c.req.valid('param');
+    const index = todos.findIndex((t) => t.id === id);
 
-  return c.redirect('/', 303);
-});
+    if (index === -1) {
+      return c.render('Todos/Index', {
+        todos,
+        flash: '対象が見つかりません',
+      });
+    }
+    todos.splice(index, 1);
+
+    return c.redirect('/', 303);
+  }
+);
 
 app.put(
   '/todos/:id',
-  zValidator('param', todoParamSchema),
-  zValidator('json', updateTodoSchema),
-  async (c) => {
+  zValidator('param', todoParamSchema, (result, c) => {
+    if (!result.success) {
+      console.warn('invalid id param', c.req.param('id'));
+      return c.render('Todos/Index', {
+        todos,
+      });
+    }
+  }),
+  zValidator('json', updateTodoSchema, (result, c) => {
+    if (!result.success) {
+      console.warn('The value of completed is invalid');
+      return c.render('Todos/Index', {
+        todos,
+      });
+    }
+  }),
+  (c) => {
     const { id } = c.req.valid('param');
 
     const { completed } = c.req.valid('json');
 
     const index = todos.findIndex((t) => t.id === id);
     if (index === -1) {
-      return c.json({ error: 'not found' }, 404);
+      return c.render('Todos/Index', {
+        todos,
+        flash: '対象が見つかりません',
+      });
     }
 
     todos[index].completed = completed;
