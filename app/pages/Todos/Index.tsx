@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-
-export type Todo = { id: number; title: string; completed: boolean };
+import type { Todo } from '../../../types/todo';
 
 export default function Index({
   todos,
