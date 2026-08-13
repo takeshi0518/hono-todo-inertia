@@ -5,11 +5,9 @@ export type Todo = { id: number; title: string; completed: boolean };
 
 export default function Index({
   todos,
-  values,
   errors,
 }: {
   todos: Todo[];
-  values?: { title: string };
   errors?: Record<string, string>;
 }) {
   const [todoContent, setTodoContent] = useState('');

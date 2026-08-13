@@ -3,7 +3,6 @@ import { inertia } from '@hono/inertia';
 import { rootView } from './root-view';
 import z from 'zod';
 import { zValidator } from '@hono/zod-validator';
-import { type Todo } from '../app/pages/Todos/Index';
 
 let todos = [
   { id: 1, title: 'todo1', completed: false },
@@ -22,13 +21,6 @@ const toFieldErros = (
     if (first) out[key] = first;
   }
   return out;
-};
-
-const recoverInput = (data: unknown) => {
-  const obj = (data ?? {}) as Partial<Todo>;
-  return {
-    title: typeof obj.title === 'string' ? obj.title : '',
-  };
 };
 
 const createTodoSchema = z.object({
@@ -56,7 +48,6 @@ app.post(
     if (!result.success) {
       return c.render('Todos/Index', {
         todos,
-        values: recoverInput(result.data),
         errors: toFieldErros(result.error),
       });
     }
